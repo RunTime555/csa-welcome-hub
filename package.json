@@ -1,0 +1,29 @@
+{
+  "name": "csa-welcome-hub",
+  "version": "1.0.0",
+  "description": "Telegram Bot & Mini App for the CSA Welcome Event & Technology Festival (Bahir Dar University) in partnership with Alyah, BITTEC & Meta Codz.",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c cyan,yellow \"node --watch server/index.js\" \"vite\"",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "seed": "node server/seed.js",
+    "test": "node --test server/tests/api.test.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "grammy": "^1.34.0",
+    "lucide-react": "^0.475.0",
+    "multer": "^1.4.5-lts.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "vite": "^6.1.0"
+  }
+}
