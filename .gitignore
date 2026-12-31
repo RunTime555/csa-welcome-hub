@@ -9,3 +9,5 @@ uploads/
 *.sqlite
 *.db
 .DS_Store
+
+.env*
