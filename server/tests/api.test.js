@@ -176,7 +176,7 @@ test('Project codes (001, 002...), admin photo storage (/api/photos/:id), voting
     const p3 = await createProject('IoT Farm', 'Mekdes');
     assert.equal(p3.project.code, '003');
 
-    // 3. Student votes for #002, switches to #003
+    // 3. Student votes for #002, and cannot switch to #003 or re-vote #002 (strict 1 person = 1 project)
     const v1 = await fetch(`${baseUrl}/api/projects/${p2.project.id}/vote`, {
       method: 'POST',
       headers: { 'x-telegram-init-data': studentInitData }
@@ -190,12 +190,22 @@ test('Project codes (001, 002...), admin photo storage (/api/photos/:id), voting
       method: 'POST',
       headers: { 'x-telegram-init-data': studentInitData }
     });
-    const v2Json = await v2.json();
-    assert.equal(v2Json.action, 'switched');
-    assert.equal(v2Json.projects.find((x) => x.id === p2.project.id).voteCount, 0);
-    assert.equal(v2Json.projects.find((x) => x.id === p3.project.id).voteCount, 1);
+    assert.equal(v2.status, 409);
 
-    // 4. Close voting and verify vote rejection
+    const vRepeat = await fetch(`${baseUrl}/api/projects/${p2.project.id}/vote`, {
+      method: 'POST',
+      headers: { 'x-telegram-init-data': studentInitData }
+    });
+    assert.equal(vRepeat.status, 409);
+
+    const afterVotes = await fetch(`${baseUrl}/api/projects`, {
+      headers: { 'x-telegram-init-data': studentInitData }
+    }).then((r) => r.json());
+    assert.equal(afterVotes.projects.find((x) => x.id === p2.project.id).voteCount, 1);
+    assert.equal(afterVotes.projects.find((x) => x.id === p3.project.id).voteCount, 0);
+
+    // 4. Close voting and verify vote rejection for a new student
+    const student2InitData = signTelegramInitData({ id: 2003, first_name: 'Dawit', username: 'dawit' }, botToken);
     const closeRes = await fetch(`${baseUrl}/api/admin/settings`, {
       method: 'POST',
       headers: {
@@ -208,7 +218,7 @@ test('Project codes (001, 002...), admin photo storage (/api/photos/:id), voting
 
     const closedVoteRes = await fetch(`${baseUrl}/api/projects/${p2.project.id}/vote`, {
       method: 'POST',
-      headers: { 'x-telegram-init-data': studentInitData }
+      headers: { 'x-telegram-init-data': student2InitData }
     });
     assert.equal(closedVoteRes.status, 400);
 

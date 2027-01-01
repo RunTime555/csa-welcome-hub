@@ -91,7 +91,7 @@ export default function ShowcaseTab({
           >
             <CheckCircle2 size={16} style={{ flexShrink: 0 }} />
             <span>
-              You voted for <strong>#{votedProject.code}</strong> ({votedProject.title}). Tap another project to switch.
+              You voted for <strong>#{votedProject.code}</strong> ({votedProject.title}). Each person can vote for 1 project only.
             </span>
           </div>
         )}
@@ -189,14 +189,18 @@ export default function ShowcaseTab({
                 </div>
 
                 <button
-                  className={`btn ${project.userVoted ? 'btn-voted' : 'btn-gold'}`}
+                  className={`btn ${project.userVoted ? 'btn-voted' : userVotedProjectId ? 'btn-ghost' : 'btn-gold'}`}
                   style={{ padding: '9px 16px', fontSize: '0.86rem' }}
-                  disabled={!votingOpen || votingId === project.id}
+                  disabled={!votingOpen || Boolean(userVotedProjectId) || votingId === project.id}
                   onClick={() => onVote(project.id)}
                 >
                   {project.userVoted ? (
                     <>
                       <CheckCircle2 size={16} /> Voted
+                    </>
+                  ) : userVotedProjectId ? (
+                    <>
+                      <Lock size={15} /> Vote Used
                     </>
                   ) : (
                     <>
@@ -249,9 +253,9 @@ export default function ShowcaseTab({
             </p>
 
             <button
-              className={`btn ${selectedProject.userVoted ? 'btn-voted' : 'btn-gold'}`}
+              className={`btn ${selectedProject.userVoted ? 'btn-voted' : userVotedProjectId ? 'btn-ghost' : 'btn-gold'}`}
               style={{ width: '100%' }}
-              disabled={!votingOpen || votingId === selectedProject.id}
+              disabled={!votingOpen || Boolean(userVotedProjectId) || votingId === selectedProject.id}
               onClick={async () => {
                 await onVote(selectedProject.id);
                 setSelectedProject(null);
@@ -259,7 +263,11 @@ export default function ShowcaseTab({
             >
               {selectedProject.userVoted ? (
                 <>
-                  <CheckCircle2 size={18} /> Voted (Tap to remove vote)
+                  <CheckCircle2 size={18} /> Voted (Final)
+                </>
+              ) : userVotedProjectId ? (
+                <>
+                  <Lock size={17} /> You already used your 1 vote
                 </>
               ) : (
                 <>

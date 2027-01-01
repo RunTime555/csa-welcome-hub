@@ -150,6 +150,11 @@ export function createApp({ db, config, bot = null, enableWebhook = false }) {
       });
 
       if (!result.ok) {
+        if (result.reason === 'ALREADY_VOTED') {
+          return res.status(409).json({
+            error: 'You have already voted. Each person can vote for only 1 project.'
+          });
+        }
         return res.status(404).json({ error: 'Project not found.' });
       }
 

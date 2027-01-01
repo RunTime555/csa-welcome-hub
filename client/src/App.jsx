@@ -89,13 +89,7 @@ export default function App() {
       setProjects(res.projects || []);
       setTotalVotes(res.totalVotes || 0);
       setUserVotedProjectId(res.userVotedProjectId || null);
-      if (res.action === 'removed') {
-        notify('Vote removed.');
-      } else if (res.action === 'switched') {
-        notify('Vote switched!');
-      } else {
-        notify('Vote recorded! Thank you for voting.');
-      }
+      notify('Vote recorded! Thank you for voting.');
     } catch (err) {
       notify(err.message || 'Could not submit vote.');
     } finally {

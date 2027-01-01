@@ -238,29 +238,27 @@ export async function createNeonDatabase(databaseUrl, customSql = null) {
       return { ok: false, reason: 'PROJECT_NOT_FOUND' };
     }
 
-    const existingRows = await sql`
-      SELECT id, project_id FROM votes WHERE telegram_user_id = ${String(userId)}
-    `;
-    const existingVote = existingRows[0];
-
-    if (existingVote && Number(existingVote.project_id) === Number(projectId)) {
-      await sql`DELETE FROM votes WHERE telegram_user_id = ${String(userId)}`;
-      return { ok: true, action: 'removed', projectId: null };
-    }
-
-    await sql`
+    const inserted = await sql`
       INSERT INTO votes (project_id, telegram_user_id, telegram_username, telegram_name)
       VALUES (${Number(projectId)}, ${String(userId)}, ${username}, ${name})
-      ON CONFLICT (telegram_user_id) DO UPDATE SET
-        project_id = EXCLUDED.project_id,
-        telegram_username = EXCLUDED.telegram_username,
-        telegram_name = EXCLUDED.telegram_name,
-        created_at = NOW()
+      ON CONFLICT (telegram_user_id) DO NOTHING
+      RETURNING id
     `;
+
+    if (inserted.length === 0) {
+      const existingRows = await sql`
+        SELECT project_id FROM votes WHERE telegram_user_id = ${String(userId)}
+      `;
+      return {
+        ok: false,
+        reason: 'ALREADY_VOTED',
+        existingProjectId: existingRows[0] ? Number(existingRows[0].project_id) : null
+      };
+    }
 
     return {
       ok: true,
-      action: existingVote ? 'switched' : 'voted',
+      action: 'voted',
       projectId: Number(projectId)
     };
   }

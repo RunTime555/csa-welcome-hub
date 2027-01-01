@@ -239,28 +239,28 @@ export async function createSqliteDatabase(dbPath) {
       return { ok: false, reason: 'PROJECT_NOT_FOUND' };
     }
 
-    const existingVote = db
-      .prepare('SELECT id, project_id FROM votes WHERE telegram_user_id = ?')
-      .get(String(userId));
+    const res = db
+      .prepare(`
+        INSERT INTO votes (project_id, telegram_user_id, telegram_username, telegram_name)
+        VALUES (?, ?, ?, ?)
+        ON CONFLICT(telegram_user_id) DO NOTHING
+      `)
+      .run(Number(projectId), String(userId), username, name);
 
-    if (existingVote && existingVote.project_id === Number(projectId)) {
-      db.prepare('DELETE FROM votes WHERE telegram_user_id = ?').run(String(userId));
-      return { ok: true, action: 'removed', projectId: null };
+    if (res.changes === 0) {
+      const existingVote = db
+        .prepare('SELECT project_id FROM votes WHERE telegram_user_id = ?')
+        .get(String(userId));
+      return {
+        ok: false,
+        reason: 'ALREADY_VOTED',
+        existingProjectId: existingVote ? existingVote.project_id : null
+      };
     }
-
-    db.prepare(`
-      INSERT INTO votes (project_id, telegram_user_id, telegram_username, telegram_name)
-      VALUES (?, ?, ?, ?)
-      ON CONFLICT(telegram_user_id) DO UPDATE SET
-        project_id = excluded.project_id,
-        telegram_username = excluded.telegram_username,
-        telegram_name = excluded.telegram_name,
-        created_at = datetime('now')
-    `).run(Number(projectId), String(userId), username, name);
 
     return {
       ok: true,
-      action: existingVote ? 'switched' : 'voted',
+      action: 'voted',
       projectId: Number(projectId)
     };
   }
