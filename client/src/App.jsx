@@ -62,7 +62,24 @@ export default function App() {
       tg.setBackgroundColor?.('#070d21');
     }
     loadData();
+
+    const handleResume = () => {
+      if (document.visibilityState === 'visible') {
+        loadData();
+      }
+    };
+    document.addEventListener('visibilitychange', handleResume);
+    window.addEventListener('focus', loadData);
+    return () => {
+      document.removeEventListener('visibilitychange', handleResume);
+      window.removeEventListener('focus', loadData);
+    };
   }, [loadData]);
+
+  function handleTabChange(nextTab) {
+    setActiveTab(nextTab);
+    loadData();
+  }
 
   async function handleVote(projectId) {
     setVotingId(projectId);
@@ -144,7 +161,7 @@ export default function App() {
             <HomeTab
               projectCount={projects.length}
               totalVotes={totalVotes}
-              onNavigate={setActiveTab}
+              onNavigate={handleTabChange}
             />
           )}
 
@@ -154,6 +171,7 @@ export default function App() {
               votingOpen={votingOpen}
               userVotedProjectId={userVotedProjectId}
               onVote={handleVote}
+              onRefresh={loadData}
               votingId={votingId}
             />
           )}
@@ -165,21 +183,21 @@ export default function App() {
           <nav className="bottom-nav">
             <button
               className={`nav-item ${activeTab === 'home' ? 'active' : ''}`}
-              onClick={() => setActiveTab('home')}
+              onClick={() => handleTabChange('home')}
             >
               <Home size={19} />
               <span>Home</span>
             </button>
             <button
               className={`nav-item ${activeTab === 'showcase' ? 'active' : ''}`}
-              onClick={() => setActiveTab('showcase')}
+              onClick={() => handleTabChange('showcase')}
             >
               <Laptop size={19} />
               <span>Projects</span>
             </button>
             <button
               className={`nav-item ${activeTab === 'leaderboard' ? 'active' : ''}`}
-              onClick={() => setActiveTab('leaderboard')}
+              onClick={() => handleTabChange('leaderboard')}
             >
               <Trophy size={19} />
               <span>Rankings</span>

@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { Search, Heart, CheckCircle2, User, Sparkles, X, Lock } from 'lucide-react';
+import { Search, Heart, CheckCircle2, User, Sparkles, X, Lock, RefreshCw } from 'lucide-react';
 
 export default function ShowcaseTab({
   projects,
   votingOpen,
   userVotedProjectId,
   onVote,
+  onRefresh,
   votingId
 }) {
   const [search, setSearch] = useState('');
@@ -43,22 +44,34 @@ export default function ShowcaseTab({
               Tap any project to view details or vote for your favorite.
             </div>
           </div>
-          {!votingOpen ? (
-            <span
-              className="badge-gold"
-              style={{
-                background: 'rgba(239,68,68,0.18)',
-                color: '#fca5a5',
-                borderColor: 'rgba(239,68,68,0.35)'
-              }}
-            >
-              <Lock size={12} /> Closed
-            </span>
-          ) : (
-            <span className="badge-gold">
-              <Sparkles size={12} /> Voting Live
-            </span>
-          )}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+            {onRefresh && (
+              <button
+                className="btn btn-ghost"
+                style={{ padding: '5px 8px', borderRadius: 999 }}
+                onClick={onRefresh}
+                title="Refresh projects"
+              >
+                <RefreshCw size={13} />
+              </button>
+            )}
+            {!votingOpen ? (
+              <span
+                className="badge-gold"
+                style={{
+                  background: 'rgba(239,68,68,0.18)',
+                  color: '#fca5a5',
+                  borderColor: 'rgba(239,68,68,0.35)'
+                }}
+              >
+                <Lock size={12} /> Closed
+              </span>
+            ) : (
+              <span className="badge-gold">
+                <Sparkles size={12} /> Voting Live
+              </span>
+            )}
+          </div>
         </div>
 
         {votedProject && (

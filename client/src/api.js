@@ -47,7 +47,10 @@ async function handleJson(res) {
 }
 
 export async function fetchSession() {
-  const res = await fetch('/api/session', { headers: buildAuthHeaders() });
+  const res = await fetch(`/api/session?_t=${Date.now()}`, {
+    headers: buildAuthHeaders(),
+    cache: 'no-store'
+  });
   return handleJson(res);
 }
 
@@ -66,8 +69,10 @@ export async function fetchProjects({ search = '', category = 'All' } = {}) {
   const params = new URLSearchParams();
   if (search) params.set('search', search);
   if (category && category !== 'All') params.set('category', category);
+  params.set('_t', String(Date.now()));
   const res = await fetch(`/api/projects?${params.toString()}`, {
-    headers: buildAuthHeaders()
+    headers: buildAuthHeaders(),
+    cache: 'no-store'
   });
   return handleJson(res);
 }
@@ -81,8 +86,9 @@ export async function voteForProject(projectId) {
 }
 
 export async function fetchAdminOverview() {
-  const res = await fetch('/api/admin/overview', {
-    headers: buildAuthHeaders()
+  const res = await fetch(`/api/admin/overview?_t=${Date.now()}`, {
+    headers: buildAuthHeaders(),
+    cache: 'no-store'
   });
   return handleJson(res);
 }

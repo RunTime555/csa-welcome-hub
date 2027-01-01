@@ -14,6 +14,15 @@ export function createApp({ db, config, bot = null, enableWebhook = false }) {
   app.use(cors());
   app.use(express.json());
 
+  app.use('/api', (req, res, next) => {
+    if (!req.path.startsWith('/photos/')) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+    }
+    next();
+  });
+
   if (enableWebhook && bot) {
     app.post('/api/telegram/webhook', webhookCallback(bot, 'express'));
   }
