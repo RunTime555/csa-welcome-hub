@@ -90,7 +90,7 @@ export function createBot({ db, config }) {
       '_In partnership with Alyah, BITTEC & Meta Codz_',
       '',
       '📅 *Date:* January 1, 2027',
-      '📍 *Venue:* New Lounge',
+      '📍 *Venue:* Kehas Building',
       '⏰ *Time:* 5:00 – 10:00 Local Time',
       '',
       '💻 Student Project Showcases • 🥽 VR Experience • 🏀 Basketball • 🏓 Table Tennis • 🥤 Cup Games • 📸 Photo Shoots',
@@ -122,6 +122,21 @@ export function createBot({ db, config }) {
       '💬 *Send Feedback / Comment*\nShare your thoughts, ideas, or feedback about the CSA Welcome Event below:',
       { parse_mode: 'Markdown' }
     );
+  });
+
+  bot.command('admin', async (ctx) => {
+    if (ctx.chat.type !== 'private') return;
+    if (!config.adminIds.has(String(ctx.from.id))) {
+      return ctx.reply('⛔ Admin access required.');
+    }
+    if (!config.miniAppUrl || !config.miniAppUrl.startsWith('https://')) {
+      return ctx.reply('Admin panel is available at /admin on your Mini App host.');
+    }
+    const adminUrl = `${config.miniAppUrl.replace(/\/+$/, '')}/admin`;
+    await ctx.reply('🛡️ *CSA Event Admin Panel*\nTap below to manage projects and voting:', {
+      parse_mode: 'Markdown',
+      reply_markup: new InlineKeyboard().webApp('🛡️ Open Admin Dashboard', adminUrl)
+    });
   });
 
   bot.callbackQuery('mode:question', async (ctx) => {

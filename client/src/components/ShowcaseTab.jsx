@@ -1,8 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Search, Heart, CheckCircle2, User, Sparkles, X, Lock } from 'lucide-react';
 
-const CATEGORIES = ['All', 'Software & AI', 'VR & Gaming', 'IoT & Hardware', 'Web & Mobile', 'Other'];
-
 export default function ShowcaseTab({
   projects,
   votingOpen,
@@ -11,33 +9,49 @@ export default function ShowcaseTab({
   votingId
 }) {
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('All');
   const [selectedProject, setSelectedProject] = useState(null);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
+    if (!q) return projects;
     return projects.filter((p) => {
-      if (category !== 'All' && p.category !== category) return false;
-      if (!q) return true;
-      return `${p.code} ${p.title} ${p.studentNames} ${p.description}`.toLowerCase().includes(q);
+      return `${p.code} ${p.title} ${p.studentNames}`.toLowerCase().includes(q);
     });
-  }, [projects, search, category]);
+  }, [projects, search]);
 
   const votedProject = projects.find((p) => p.id === userVotedProjectId);
+  const showSearch = projects.length > 2;
 
   return (
     <div className="page-content">
-      {/* Header & Search */}
+      {/* Compact Header */}
       <section className="card" style={{ padding: 14 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-          <div>
-            <h2 style={{ margin: 0, fontSize: '1.15rem' }}>Student Project Showcase</h2>
-            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-              Tap a project to inspect, or vote for your favorite!
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'flex-start',
+            gap: 10,
+            marginBottom: votedProject || showSearch ? 10 : 0
+          }}
+        >
+          <div style={{ minWidth: 0 }}>
+            <h2 style={{ margin: '0 0 3px', fontSize: '1.12rem', lineHeight: 1.2 }}>
+              Student Project Showcase
+            </h2>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.35 }}>
+              Tap any project to view details or vote for your favorite.
             </div>
           </div>
           {!votingOpen ? (
-            <span className="badge-gold" style={{ background: 'rgba(239,68,68,0.18)', color: '#fca5a5', borderColor: 'rgba(239,68,68,0.35)' }}>
+            <span
+              className="badge-gold"
+              style={{
+                background: 'rgba(239,68,68,0.18)',
+                color: '#fca5a5',
+                borderColor: 'rgba(239,68,68,0.35)'
+              }}
+            >
               <Lock size={12} /> Closed
             </span>
           ) : (
@@ -56,45 +70,35 @@ export default function ShowcaseTab({
               borderRadius: 12,
               padding: '8px 12px',
               fontSize: '0.8rem',
-              marginBottom: 10,
+              marginBottom: showSearch ? 10 : 0,
               display: 'flex',
               alignItems: 'center',
               gap: 8
             }}
           >
-            <CheckCircle2 size={16} />
+            <CheckCircle2 size={16} style={{ flexShrink: 0 }} />
             <span>
-              You voted for <strong>#{votedProject.code}</strong> ({votedProject.title}). Tap another project to switch your vote.
+              You voted for <strong>#{votedProject.code}</strong> ({votedProject.title}). Tap another project to switch.
             </span>
           </div>
         )}
 
-        <div style={{ position: 'relative', marginBottom: 10 }}>
-          <Search
-            size={16}
-            color="#94a3b8"
-            style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }}
-          />
-          <input
-            className="input"
-            style={{ paddingLeft: 36 }}
-            placeholder="Search by code (001), student name, or title..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-
-        <div className="chip-row">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              className={`chip ${category === cat ? 'active' : ''}`}
-              onClick={() => setCategory(cat)}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
+        {showSearch && (
+          <div style={{ position: 'relative' }}>
+            <Search
+              size={15}
+              color="#94a3b8"
+              style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }}
+            />
+            <input
+              className="input"
+              style={{ paddingLeft: 36, fontSize: '0.86rem' }}
+              placeholder="Search by code (001) or name..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+        )}
       </section>
 
       {/* Project List */}
@@ -102,12 +106,12 @@ export default function ShowcaseTab({
         <div className="card" style={{ textAlign: 'center', padding: '32px 18px' }}>
           <div style={{ fontSize: '2rem', marginBottom: 8 }}>💻</div>
           <div style={{ fontWeight: 700, marginBottom: 4 }}>
-            {projects.length === 0 ? 'No Projects Added Yet' : 'No Matching Projects'}
+            {projects.length === 0 ? 'Showcase Projects Coming Soon' : 'No Matching Projects'}
           </div>
           <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
             {projects.length === 0
-              ? 'Event admins can add student projects with unique codes (001, 002...) in the Admin tab.'
-              : 'Try clearing your search or choosing another category.'}
+              ? 'Student projects will appear here as soon as the CSA team publishes the lineup!'
+              : 'Try another project code (e.g. 001) or student name.'}
           </div>
         </div>
       ) : (

@@ -58,7 +58,7 @@ export default function HomeTab({ projectCount, totalVotes, onNavigate }) {
             <MapPin size={18} color="#38bdf8" />
             <div>
               <div style={{ fontSize: '0.68rem', color: 'var(--text-secondary)' }}>Venue</div>
-              <div style={{ fontSize: '0.8rem', fontWeight: 700 }}>New Lounge</div>
+              <div style={{ fontSize: '0.8rem', fontWeight: 700 }}>Kehas Building</div>
             </div>
           </div>
           <div className="info-pill">

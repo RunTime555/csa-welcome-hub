@@ -17,7 +17,7 @@ const samples = [
     studentNames: 'Dawit Tesfaye, Selamawit Abebe',
     category: 'Software & AI',
     description:
-      'An interactive campus wayfinding app helping freshmen locate lecture halls, labs, New Lounge, and CSA offices with offline maps and Amharic voice guidance.',
+      'An interactive campus wayfinding app helping freshmen locate lecture halls, labs, Kehas Building, and CSA offices with offline maps and Amharic voice guidance.',
     photoUrl: '/assets/event-poster.jpg'
   },
   {

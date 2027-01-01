@@ -1,12 +1,18 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Home, Laptop, Trophy, ShieldCheck } from 'lucide-react';
+import { Home, Laptop, Trophy, ArrowLeft } from 'lucide-react';
 import { fetchProjects, fetchSession, voteForProject } from './api.js';
 import HomeTab from './components/HomeTab.jsx';
 import ShowcaseTab from './components/ShowcaseTab.jsx';
 import LeaderboardTab from './components/LeaderboardTab.jsx';
 import AdminTab from './components/AdminTab.jsx';
 
+function isAdminRoute() {
+  const path = window.location.pathname.replace(/\/+$/, '');
+  return path === '/admin' || window.location.search.includes('admin=1');
+}
+
 export default function App() {
+  const [adminMode, setAdminMode] = useState(() => isAdminRoute());
   const [activeTab, setActiveTab] = useState('home');
   const [projects, setProjects] = useState([]);
   const [totalVotes, setTotalVotes] = useState(0);
@@ -26,6 +32,12 @@ export default function App() {
     const t = setTimeout(() => setToast(''), 3000);
     return () => clearTimeout(t);
   }, [toast]);
+
+  useEffect(() => {
+    const onPopState = () => setAdminMode(isAdminRoute());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   const loadData = useCallback(async () => {
     try {
@@ -74,54 +86,50 @@ export default function App() {
     }
   }
 
+  function exitAdminPage() {
+    window.history.pushState({}, '', '/');
+    setAdminMode(false);
+    setActiveTab('home');
+  }
+
   return (
-    <div className="app-shell">
+    <div className="app-shell" style={adminMode ? { paddingBottom: 28 } : undefined}>
       <header className="topbar">
         <div className="brand-pill">
           <img src="/assets/csa-logo.jpg" alt="CSA" />
           <div>
-            <div className="brand-title">CSA Welcome Festival</div>
+            <div className="brand-title">
+              {adminMode ? 'CSA Event Admin' : 'CSA Welcome Festival'}
+            </div>
             <div className="brand-sub">BiT &bull; Alyah &bull; BITTEC &bull; Meta Codz</div>
           </div>
         </div>
-        <img
-          src="/assets/metacodz-logo.jpg"
-          alt="Meta Codz"
-          style={{
-            width: 32,
-            height: 32,
-            borderRadius: 9,
-            objectFit: 'cover',
-            border: '1px solid rgba(168, 85, 247, 0.45)'
-          }}
-        />
+        {adminMode ? (
+          <button
+            className="btn btn-ghost"
+            style={{ padding: '7px 11px', fontSize: '0.78rem' }}
+            onClick={exitAdminPage}
+          >
+            <ArrowLeft size={14} /> Public App
+          </button>
+        ) : (
+          <img
+            src="/assets/metacodz-logo.jpg"
+            alt="Meta Codz"
+            style={{
+              width: 32,
+              height: 32,
+              borderRadius: 9,
+              objectFit: 'cover',
+              border: '1px solid rgba(168, 85, 247, 0.45)'
+            }}
+          />
+        )}
       </header>
 
       {toast && <div className="toast">{toast}</div>}
 
-      {activeTab === 'home' && (
-        <HomeTab
-          projectCount={projects.length}
-          totalVotes={totalVotes}
-          onNavigate={setActiveTab}
-        />
-      )}
-
-      {activeTab === 'showcase' && (
-        <ShowcaseTab
-          projects={projects}
-          votingOpen={votingOpen}
-          userVotedProjectId={userVotedProjectId}
-          onVote={handleVote}
-          votingId={votingId}
-        />
-      )}
-
-      {activeTab === 'leaderboard' && (
-        <LeaderboardTab projects={projects} totalVotes={totalVotes} />
-      )}
-
-      {activeTab === 'admin' && (
+      {adminMode ? (
         <AdminTab
           isAdmin={isAdmin}
           projects={projects}
@@ -130,38 +138,55 @@ export default function App() {
           onProjectsMutated={loadData}
           notify={notify}
         />
-      )}
+      ) : (
+        <>
+          {activeTab === 'home' && (
+            <HomeTab
+              projectCount={projects.length}
+              totalVotes={totalVotes}
+              onNavigate={setActiveTab}
+            />
+          )}
 
-      <nav className="bottom-nav">
-        <button
-          className={`nav-item ${activeTab === 'home' ? 'active' : ''}`}
-          onClick={() => setActiveTab('home')}
-        >
-          <Home size={19} />
-          <span>Home</span>
-        </button>
-        <button
-          className={`nav-item ${activeTab === 'showcase' ? 'active' : ''}`}
-          onClick={() => setActiveTab('showcase')}
-        >
-          <Laptop size={19} />
-          <span>Projects</span>
-        </button>
-        <button
-          className={`nav-item ${activeTab === 'leaderboard' ? 'active' : ''}`}
-          onClick={() => setActiveTab('leaderboard')}
-        >
-          <Trophy size={19} />
-          <span>Rankings</span>
-        </button>
-        <button
-          className={`nav-item ${activeTab === 'admin' ? 'active' : ''}`}
-          onClick={() => setActiveTab('admin')}
-        >
-          <ShieldCheck size={19} />
-          <span>Admin</span>
-        </button>
-      </nav>
+          {activeTab === 'showcase' && (
+            <ShowcaseTab
+              projects={projects}
+              votingOpen={votingOpen}
+              userVotedProjectId={userVotedProjectId}
+              onVote={handleVote}
+              votingId={votingId}
+            />
+          )}
+
+          {activeTab === 'leaderboard' && (
+            <LeaderboardTab projects={projects} totalVotes={totalVotes} />
+          )}
+
+          <nav className="bottom-nav">
+            <button
+              className={`nav-item ${activeTab === 'home' ? 'active' : ''}`}
+              onClick={() => setActiveTab('home')}
+            >
+              <Home size={19} />
+              <span>Home</span>
+            </button>
+            <button
+              className={`nav-item ${activeTab === 'showcase' ? 'active' : ''}`}
+              onClick={() => setActiveTab('showcase')}
+            >
+              <Laptop size={19} />
+              <span>Projects</span>
+            </button>
+            <button
+              className={`nav-item ${activeTab === 'leaderboard' ? 'active' : ''}`}
+              onClick={() => setActiveTab('leaderboard')}
+            >
+              <Trophy size={19} />
+              <span>Rankings</span>
+            </button>
+          </nav>
+        </>
+      )}
     </div>
   );
 }

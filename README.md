@@ -15,7 +15,7 @@ A complete **Telegram Bot** and **Telegram Mini App** built for the **Computing 
 ## Features
 
 ### 1. Telegram Bot (Student Q&A & Group Admin Reply Relay)
-- **Welcome & Event Menu (`/start`)**: Introduces the event (Date: **January 1, 2027**, Venue: **New Lounge**, Time: **5:00 – 10:00 Local Time**), launches the Mini App, and links to **CSA** (`https://t.me/computingfca`) and **Meta Codz** (`https://t.me/metaCodz`, LinkedIn).
+- **Welcome & Event Menu (`/start`)**: Introduces the event (Date: **January 1, 2027**, Venue: **Kehas Building**, Time: **5:00 – 10:00 Local Time**), launches the Mini App, and links to **CSA** (`https://t.me/computingfca`) and **Meta Codz** (`https://t.me/metaCodz`, LinkedIn).
 - **Student Questions & Feedback (`/ask`, `/feedback`, or direct DM)**: Students send questions or feedback in private chat with the bot.
 - **Group Forwarding & Admin Reply**:
   1. Add the bot to your CSA Admin/Support Telegram Group.
@@ -33,7 +33,8 @@ A complete **Telegram Bot** and **Telegram Mini App** built for the **Computing 
   - Verified one-vote-per-student voting.
 - **🏆 Rankings Tab**:
   - Live leaderboard with vote counts and share bars.
-- **🛡️ Admin Tab**:
+- **🛡️ Separate Admin Page (`/admin`)**:
+  - Accessible at `/admin` (or via `/admin` in the bot for `ADMIN_IDS`) so regular students only see Home, Projects, and Rankings.
   - Add student projects with **Student Name(s)**, **Title**, **Category**, **Description**, and **Photo Upload** — unique codes (`001`, `002`, ...) are assigned automatically.
 
 ---
